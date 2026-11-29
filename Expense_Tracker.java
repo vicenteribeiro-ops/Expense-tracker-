@@ -18,7 +18,7 @@ public class Expense_Tracker {
         IO.println("Welcome to your personal Expense Tracker!");
 
         while (true) {
-            String choice = IO.readln("Enter 1 if you want to add an expense, 2 if you want to view your expenses, 3 if you want to exit: ");
+            String choice = IO.readln("Enter 1 if you want to add an expense, 2 if you want to view your expenses, 3 if you want to exit: , 4 if you want to clear all expenses: ");
 
             if (choice.equals("1")) {
                 addExpense();
@@ -26,6 +26,9 @@ public class Expense_Tracker {
                 viewExpenses();
             } else if (choice.equals("3")) {
                 exit();
+                break;
+            } else if (choice.equals("4")) {
+                clearAllExpenses();
                 break;
             } else {
                 IO.println("Invalid choice. Please enter 1, 2, or 3.");
@@ -45,7 +48,7 @@ public class Expense_Tracker {
                 for (int i = 0; i < count; i++) {
                     String amount = IO.readln("Enter the amount of the expense: ");
                     String category = IO.readln("Enter the category of the expense: ");
-                    String date = IO.readln("Enter the date of the expense: ");
+                    String date = IO.readln("Enter end date (d/m/yyyy, for example 25/1/2008): ");
                     writer.println(amount + "," + category + "," + date);
                 }
 
@@ -92,6 +95,8 @@ public class Expense_Tracker {
 
                 Double amount = parseAmount(expenseData[0].trim());
                 LocalDate date = parseDate(expenseData[2].trim());
+
+
                 String category = expenseData[1].trim();
                 if (amount == null || date == null || category.isEmpty()) {
                     continue;
@@ -102,7 +107,7 @@ public class Expense_Tracker {
 
                 periodTotal += amount;
                 matchCount++;
-                
+
                 categoryTotals.put(category, categoryTotals.getOrDefault(category, 0.0) + amount);
                 IO.println("Amount: " + amount + " Category: " + category + " Date: " + expenseData[2].trim());
             }
@@ -110,6 +115,7 @@ public class Expense_Tracker {
             IO.println("");
             IO.println("Spent from " + startDate + " to " + endDate + ": $" + String.format("%.2f", periodTotal)
                     + " (" + matchCount + " expense" + (matchCount == 1 ? "" : "s") + ")");
+
             if (categoryTotals.isEmpty()) {
                 IO.println("No spending in that period.");
             } else {
@@ -142,6 +148,15 @@ public class Expense_Tracker {
 
     private static void exit() {
         IO.println("Goodbye!");
+    }
+
+    public static void clearAllExpenses() {
+        try (PrintWriter writer = new PrintWriter(new FileWriter(FILE_PATH))) {
+            writer.println("Amount,Category,Date");
+            IO.println("All expenses cleared successfully!");
+        } catch (IOException e) {
+            IO.println("Error clearing expenses: " + e.getMessage());
+        }
     }
 
 }
