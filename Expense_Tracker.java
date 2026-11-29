@@ -12,8 +12,6 @@ import java.util.Map;
 
 public class Expense_Tracker {
 
-    private static final String FILE_PATH = "expenses.csv";
-
     public static void main(String[] args) {
         IO.println("Welcome to your personal Expense Tracker!");
 
@@ -36,9 +34,28 @@ public class Expense_Tracker {
         }
     }
 
+    private static String chooseExpenseFile() {
+        String typeChoice = IO.readln("Enter 1 for everyday expenses, 2 for luxury expenses, 3 for assets: ");
+        if (typeChoice.equals("1")) {
+            return "everyday.csv";
+        } else if (typeChoice.equals("2")) {
+            return "luxury.csv";
+        } else if (typeChoice.equals("3")) {
+            return "assets.csv";
+        } else {
+            IO.println("Invalid choice. Please enter 1, 2, or 3.");
+            return null;
+        }
+    }
+
     private static void addExpense() {
-        try (PrintWriter writer = new PrintWriter(new FileWriter(FILE_PATH, true))) {
-            File file = new File(FILE_PATH);
+        String filePath = chooseExpenseFile();
+        if (filePath == null) {
+            return;
+        }
+
+        try (PrintWriter writer = new PrintWriter(new FileWriter(filePath, true))) {
+            File file = new File(filePath);
             if (file.length() == 0) {
                 writer.println("Amount,Category,Date");
             }
@@ -62,8 +79,13 @@ public class Expense_Tracker {
     }
 
     private static void viewExpenses() {
+        String filePath = chooseExpenseFile();
+        if (filePath == null) {
+            return;
+        }
+
         try {
-            Path path = Path.of(FILE_PATH);
+            Path path = Path.of(filePath);
             if (!Files.exists(path) || Files.size(path) == 0) {
                 IO.println("No expenses found.");
                 return;
@@ -151,12 +173,16 @@ public class Expense_Tracker {
     }
 
     public static void clearAllExpenses() {
-        try (PrintWriter writer = new PrintWriter(new FileWriter(FILE_PATH))) {
+        String filePath = chooseExpenseFile();
+        if (filePath == null) {
+            return;
+        }
+
+        try (PrintWriter writer = new PrintWriter(new FileWriter(filePath))) {
             writer.println("Amount,Category,Date");
             IO.println("All expenses cleared successfully!");
         } catch (IOException e) {
             IO.println("Error clearing expenses: " + e.getMessage());
         }
     }
-
 }
