@@ -4,6 +4,11 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Expense_Tracker {
 
@@ -54,24 +59,89 @@ public class Expense_Tracker {
     }
 
     private static void viewExpenses() {
-        try (Scanner scanner = new Scanner(System.in);
-             BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
-
-                String line = reader.readLine();
-                while (line != null) {
-                    String[] ExpenseData = line.split(",");
-                    String amount = ExpenseData[0];
-                    String category = ExpenseData[1];
-                    String date = ExpenseData[2];
-                    IO.println("Amount: " + amount + " Category: " + category + " Date: " + date);
-                    line = reader.readLine();
-                }
-                
-            } catch (IOException e) {
-                IO.println("Error viewing expenses: " + e.getMessage());
-
+        try {
+            Path path = Path.of(FILE_PATH);
+            if (!Files.exists(path) || Files.size(path) == 0) {
+                IO.println("No expenses found.");
+                return;
             }
 
+            String startText = IO.readln("Enter start date (d/m/yyyy, for example 20/1/2008): ");
+            String endText = IO.readln("Enter end date (d/m/yyyy, for example 25/1/2008): ");
+            LocalDate startDate = parseDate(startText);
+            LocalDate endDate = parseDate(endText);
+            if (startDate == null || endDate == null) {
+                IO.println("Invalid date. Please use d/m/yyyy.");
+                return;
+            }
+            if (startDate.isAfter(endDate)) {
+                LocalDate swap = startDate;
+                startDate = endDate;
+                endDate = swap;
+            }
+
+            double periodTotal = 0;
+            int matchCount = 0;
+            Map<String, Double> categoryTotals = new HashMap<>();
+
+            for (String line : Files.readAllLines(path)) {
+                String[] expenseData = line.split(",", -1);
+                if (expenseData.length < 3 || expenseData[0].equalsIgnoreCase("Amount")) {
+                    continue;
+                }
+
+                Double amount = parseAmount(expenseData[0].trim());
+                LocalDate date = parseDate(expenseData[2].trim());
+                String category = expenseData[1].trim();
+                if (amount == null || date == null || category.isEmpty()) {
+                    continue;
+                }
+                if (date.isBefore(startDate) || date.isAfter(endDate)) {
+                    continue;
+                }
+
+                periodTotal += amount;
+                matchCount++;
+                
+                categoryTotals.put(category, categoryTotals.getOrDefault(category, 0.0) + amount);
+                IO.println("Amount: " + amount + " Category: " + category + " Date: " + expenseData[2].trim());
+            }
+
+            IO.println("");
+            IO.println("Spent from " + startDate + " to " + endDate + ": $" + String.format("%.2f", periodTotal)
+                    + " (" + matchCount + " expense" + (matchCount == 1 ? "" : "s") + ")");
+            if (categoryTotals.isEmpty()) {
+                IO.println("No spending in that period.");
+            } else {
+                IO.println("Spending by category:");
+                for (Map.Entry<String, Double> entry : categoryTotals.entrySet()) {
+                    IO.println("  " + entry.getKey() + ": $" + String.format("%.2f", entry.getValue()));
+                }
+            }
+        } catch (IOException e) {
+            IO.println("Error viewing expenses: " + e.getMessage());
+        }
+    }
+
+    private static Double parseAmount(String text) {
+        try {
+            return Double.parseDouble(text);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static LocalDate parseDate(String text) {
+        DateTimeFormatter format = DateTimeFormatter.ofPattern("d/M/yyyy");
+        try {
+            return LocalDate.parse(text, format);
+        } catch (DateTimeParseException e) {
+            return null;
+        }
+    }
+
+    private static void exit() {
+        IO.println("Goodbye!");
     }
 
 }
