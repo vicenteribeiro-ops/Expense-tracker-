@@ -19,6 +19,22 @@ The program runs as an interactive menu. The user chooses an action, then choose
 
 ### System Diagram
 
+```mermaid
+flowchart TD
+    A[User at terminal] --> B[Main menu loop]
+    B -->|1| C[addExpense]
+    B -->|2| D[viewExpenses]
+    B -->|4| E[clearAllExpenses]
+    B -->|3| F[exit]
+    C --> G[chooseExpenseFile]
+    D --> G
+    E --> G
+    G --> H[(everyday.csv)]
+    G --> I[(luxury.csv)]
+    G --> J[(assets.csv)]
+    D --> K[parseDate / parseAmount]
+    K --> L[Period total + category totals]
+```
 
 
 ## Tech Stack
@@ -65,6 +81,7 @@ java Expense_Tracker.java
 
 The input is shown after each prompt.
 
+```
 Welcome to your personal Expense Tracker!
 Enter 1 if you want to add an expense, 2 if you want to view your expenses, 3 if you want to exit: , 4 if you want to clear all expenses: 1
 Enter 1 for everyday expenses, 2 for luxury expenses, 3 for assets: 1
@@ -82,20 +99,23 @@ Enter start date (d/m/yyyy, for example 20/1/2008): 20/1/2008
 Enter end date (d/m/yyyy, for example 25/1/2008): 25/1/2008
 Amount: 12.5 Category: Food Date: 21/1/2008
 Amount: 33.0 Category: Transport Date: 23/1/2008
-
+ 
 Spent from 2008-01-20 to 2008-01-25: $45.50 (2 expenses)
 Spending by category:
   Food: $12.50
   Transport: $33.00
 Enter 1 if you want to add an expense, 2 if you want to view your expenses, 3 if you want to exit: , 4 if you want to clear all expenses: 3
 Goodbye!
+```
 
 
 The `everyday.csv` file created by this session looks like:
 
+```
 Amount,Category,Date
 12.50,Food,21/1/2008
 33,Transport,23/1/2008
+```
 
 ### Menu Reference
 
