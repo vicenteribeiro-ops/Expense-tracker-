@@ -142,4 +142,4 @@ Expense types: `1` = everyday, `2` = luxury, `3` = assets. Dates must be `d/m/yy
 
 ## Demo
 
-Video walkthrough: 
+Video walkthrough: https://drive.google.com/file/d/1xBhcx43aNciaZ3KQbxAZ290gfNrb0Nnv/view 
