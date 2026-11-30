@@ -139,13 +139,6 @@ Expense types: `1` = everyday, `2` = luxury, `3` = assets. Dates must be `d/m/yy
 - [x] Skip malformed or incomplete CSV rows when viewing
 - [x] Clear all expenses for a chosen file
 - [x] Input validation for menu choices, expense type, and dates
-- [ ] Validate amount and date at entry time (currently only checked when viewing)
-- [ ] Let the user keep using the app after clearing expenses
-- [ ] Delete or edit a single expense
-- [ ] Confirmation prompt before clearing data
-- [ ] Sort category totals by amount
-- [ ] Monthly summary view and budget limits
-- [ ] Export report to a file
 
 ## Demo
 
